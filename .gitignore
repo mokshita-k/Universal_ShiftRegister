@@ -1,0 +1,17 @@
+# Simulation files
+sim
+*.vcd
+*.vvp
+*.out
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# macOS system files
+.DS_Store
+
+# Editor settings
+.vscode/
