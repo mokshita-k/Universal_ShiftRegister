@@ -14,7 +14,6 @@ A 2-bit opcode selects the operation, and the register width is configurable thr
 - Serial right shift with configurable serial input.
 - Serial left shift with configurable serial input.
 - Parallel data loading.
-- Serial output for shifted-out data.
 - Parallel output reflecting current register contents.
 - Default case for invalid or unknown opcode values in simulation.
 
