@@ -2,24 +2,24 @@
 
 ## Overview
 
-This project implements a parameterized Universal Shift Register using Verilog HDL. It is a sequential circuit supporting four operations: Hold, Serial Shift Right, Serial Shift Left, and Parallel Load.
+This project implements a parameterized Universal Shift Register using Verilog HDL. It is a sequential circuit that supports four operations: Hold, Serial Shift Right, Serial Shift Left, and Parallel Load.
 
-A 2-bit opcode selects the operation, and the register width is configurable through a parameter. The design uses a synchronous active-high reset and provides serial and parallel outputs.
+A 2-bit opcode selects the desired operation, and the register width is configurable through a parameter. The design uses a synchronous active-high reset and provides a parallel output representing the current register contents.
 
 ## Features
 
 - Parameterized register width (default: 4 bits).
 - Synchronous active-high reset.
-- Hold operation.
+- Hold operation to retain the previous data.
 - Serial right shift with configurable serial input.
 - Serial left shift with configurable serial input.
 - Parallel data loading.
-- Parallel output reflecting current register contents.
+- Parallel output reflecting the current register contents.
 - Default case for invalid or unknown opcode values in simulation.
 
 ## Architecture and Operation
 
-The internal register `D` stores the data. The 2-bit `opcode` selects the operation at the positive edge of the clock.
+The internal register `P_out` stores the data. The 2-bit `opcode` selects the operation performed at the positive edge of the clock.
 
 ### Operation Table
 
@@ -34,23 +34,26 @@ The internal register `D` stores the data. The 2-bit `opcode` selects the operat
 
 **1. Hold (`opcode = 00`)**
 
-Retains the previous register value. No new data is loaded, and `S_out` remains unchanged.
+- Retains the previous register value.
+- No new data is loaded.
+- `P_out` remains unchanged.
 
 **2. Serial Shift Right (`opcode = 01`)**
 
-- Shifts data one position towards the LSB.
+- Shifts all bits one position towards the LSB.
 - Loads `SR_in` into the MSB.
-- Transfers the previous LSB to `S_out`.
+- The previous LSB is discarded.
 
 **3. Serial Shift Left (`opcode = 10`)**
 
-- Shifts data one position towards the MSB.
+- Shifts all bits one position towards the MSB.
 - Loads `SL_in` into the LSB.
-- Transfers the previous MSB to `S_out`.
+- The previous MSB is discarded.
 
 **4. Parallel Load (`opcode = 11`)**
 
-Loads all bits of `P_in` into the internal register simultaneously.
+- Loads all bits of `P_in` into the register simultaneously.
+- Updates the register contents at the next positive clock edge.
 
 ### Reset Behaviour
 
@@ -58,10 +61,8 @@ The design uses a synchronous, active-high reset.
 
 At the next positive clock edge with `rst` asserted:
 
-- Clears the internal register `D` to zero.
-- Clears the serial output `S_out` to zero.
-
-Reset has the highest priority and overrides the selected opcode.
+- Clears the register `P_out` to zero.
+- Reset has the highest priority and overrides the selected opcode.
 
 ## Input and Output Ports
 
@@ -73,7 +74,6 @@ Reset has the highest priority and overrides the selected opcode.
 | `P_in` | Input | `width` bits | Parallel data input |
 | `SR_in` | Input | 1 bit | Serial input for right shift |
 | `SL_in` | Input | 1 bit | Serial input for left shift |
-| `S_out` | Output | 1 bit | Serial data output |
 | `P_out` | Output | `width` bits | Parallel data output |
 
 ## Parameter Configuration
@@ -84,15 +84,26 @@ The register width is configurable through the `width` parameter.
 |---|---:|---|
 | `width` | 4 | Number of register bits |
 
-The default configuration implements a 4-bit register. The parameter can be modified during module instantiation to support different widths.
+The default configuration implements a 4-bit register. The parameter can be modified during module instantiation to support different register widths.
 
 ## Simulation
 
-The design was simulated using a Verilog testbench.
+The design was verified using a Verilog testbench.
 
 The testbench applies different input combinations and monitors signal behaviour using `$monitor`. It generates a VCD file using `$dumpfile` and `$dumpvars` for waveform analysis.
 
-The simulation includes parallel loading, serial shifting in both directions, hold operation, reset behaviour, and an unknown/high-impedance opcode pattern.
+The simulation covers:
+
+- Synchronous reset operation.
+- Parallel loading with random input values.
+- Serial shifting in the right direction.
+- Serial shifting in the left direction.
+- Hold operation.
+- Changes in serial input values.
+- Reset assertion during normal operation.
+- Unknown/high-impedance opcode testing.
+
+The testbench uses negative clock edges to change inputs, allowing the DUT to sample stable input values at positive clock edges.
 
 ## Waveform
 
@@ -111,7 +122,6 @@ The simulation includes parallel loading, serial shifting in both directions, ho
 ```text
 Universal_Shift_Register/
 │
-├── sim/
 ├── universal_shiftregister.v
 ├── universal_shiftregister_tb.v
 ├── universal_shiftregister.vcd
@@ -124,7 +134,8 @@ The VCD file is generated during simulation and can be excluded from version con
 ## Future Improvements
 
 - Add a self-checking testbench with automated output verification.
-- Extend test scenarios for boundary conditions and different parameter widths.
+- Add assertions to verify all four operating modes.
+- Extend test scenarios for different parameter widths.
 - Explore RTL synthesis and schematic generation.
 - Evaluate area and timing after synthesis.
 
