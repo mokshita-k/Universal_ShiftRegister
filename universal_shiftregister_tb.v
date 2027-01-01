@@ -8,13 +8,12 @@ reg [width-1:0] P_in;
 reg SR_in;
 reg SL_in;
 
-wire S_out;
 wire [width-1:0] P_out;
 
-universal_shiftregister #(width) dut(clk,rst,opcode,P_in,SR_in,SL_in,S_out,P_out);
+universal_shiftregister #(width) dut(clk,rst,opcode,P_in,SR_in,SL_in,P_out);
 
 initial begin 
-    {clk,P_in,SL_in,SR_in} = 0;
+    {clk,P_in,SL_in,SR_in,opcode} = 0;
 end
 
 initial begin 
@@ -24,7 +23,7 @@ end
 initial begin 
     $dumpfile("universal_shiftregister.vcd");
     $dumpvars(0,universal_shiftregister_tb);
-    $monitor("t=%t clk=%b rst=%b opcode=%b P_in=%h SR_in=%b SL_in=%b S_out=%b P_out=%h",$time,clk,rst,opcode,P_in,SR_in,SL_in,S_out,P_out);
+    $monitor("t=%t clk=%b rst=%b opcode=%b P_in=%b SR_in=%b SL_in=%b P_out=%b",$time,clk,rst,opcode,P_in,SR_in,SL_in,P_out);
 end
 
 initial begin 
@@ -49,7 +48,7 @@ initial begin
     @(negedge clk) SL_in = 1'b1;
     @(negedge clk) SL_in = 1'b0;
     @(negedge clk) SL_in = 1'b1;
-    @(negedge clk) SL_in = 1'b0;
+    @(negedge clk) SL_in = 1'b0; #30;
     @(negedge clk) opcode = 2'bz1;
     #41 $finish;
 end
